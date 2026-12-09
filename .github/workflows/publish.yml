@@ -67,16 +67,18 @@
 #
 # Locally, on a clean `main` that is pushed and ahead of its upstream:
 #
-#   GITHUB_TOKEN=$(gh auth token) npm run release
+#   npm run release
 #
 # That lints, builds, prompts for the version bump, regenerates the changelog,
 # commits, tags and pushes — and the tag push triggers this workflow, which does
 # the actual npm publish. It does not publish from your machine.
 #
-# The GITHUB_TOKEN is only for creating the GitHub Release. Without it release-it
-# still does everything else and then prints a `releases/new?...` URL for you to
-# open and submit by hand. `dotenv` in the release script reads it from a local
-# `.env` if you would rather keep it there; `.env` is gitignored.
+# The workflow also creates the GitHub Release, from the tag's section of
+# CHANGELOG.md (the `release` job below). So run the command WITHOUT a
+# GITHUB_TOKEN: release-it then skips its own release and prints a
+# `releases/new?...` URL, which you ignore. Releases are immutable on this
+# repository, so the job publishes each one once, with the final notes, and
+# skips the tag if a release for it already exists.
 #
 # ─── TAG CONVENTION ────────────────────────────────────────────────────────────
 #
@@ -129,3 +131,28 @@ jobs:
           npm run release
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  release:
+    name: Create GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+
+    permissions:
+      # Creates the release. Kept out of the publish job so that job stays read-only.
+      contents: write
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Create the release from CHANGELOG.md
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, leaving it alone."
+            exit 0
+          fi
+          awk -v tag="$TAG" 'index($0, "#### [" tag "]") == 1 { f = 1; next } f && /^#### \[/ { exit } f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "No CHANGELOG.md section for $TAG" >&2; exit 1; }
+          gh release create "$TAG" --verify-tag --title "Release $TAG" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
