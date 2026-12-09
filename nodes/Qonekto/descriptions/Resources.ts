@@ -8,6 +8,10 @@ export const Resources: INodeProperties[] = [
 		noDataExpression: true,
 		options: [
 			{
+				name: 'Booking',
+				value: 'Buchung',
+			},
+			{
 				name: 'Claim',
 				value: 'ClaimsSchaden',
 			},

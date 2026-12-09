@@ -1,3 +1,4 @@
+import Buchung from './Buchung/Operations';
 import Kunde from './Kunde/Operations';
 import KundeTags from './KundeTags/Operations';
 import KundeAdditionalAddresses from './KundeAdditionalAddresses/Operations';
@@ -16,6 +17,7 @@ import Misc from './Misc/Operations';
 import { withIdempotencyMarker } from './Idempotency';
 
 export default withIdempotencyMarker([
+	...Buchung,
 	...Kunde,
 	...KundeTags,
 	...KundeAdditionalAddresses,

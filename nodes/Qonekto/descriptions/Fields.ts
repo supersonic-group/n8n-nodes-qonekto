@@ -1,3 +1,4 @@
+import Buchung from './Buchung/Fields';
 import Kunde from './Kunde/Fields';
 import KundeTags from './KundeTags/Fields';
 import KundeAdditionalAddresses from './KundeAdditionalAddresses/Fields';
@@ -17,6 +18,7 @@ import Operations from './Operations';
 import { idempotencyKeyField } from './Idempotency';
 
 export default [
+	...Buchung,
 	...Kunde,
 	...KundeTags,
 	...KundeAdditionalAddresses,
