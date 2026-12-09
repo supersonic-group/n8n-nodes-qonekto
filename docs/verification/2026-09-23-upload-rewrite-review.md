@@ -10,23 +10,22 @@ cover the request shape; this is the only record that the API accepts it.
 | | |
 | --- | --- |
 | Node | `n8n-nodes-qonekto` on branch `fix/upload-file-optional-fields` at `8d091a6`, plus the example workflows and this file |
-| Connector | `https://review.qonekto.de`, tenant `testmakler` |
+| Connector | `https://review.qonekto.de`, test tenant |
 | Date | 2026-09-23, 13:20–13:30 UTC |
 | Runner | n8n 2.40.5 via `npx n8n execute` against the `n8n-node dev` user folder (`~/.n8n-node-cli`) |
 | Credentials | "review qonekto api token" (`qonektoApi`) and "review qonekto oauth" (`qonektoOAuth2Api`) |
-| Customer | `5002352953` |
 
 ## Results
 
 | Step | Result | Evidence |
 | --- | --- | --- |
-| Upload File, API token, every optional field | ok | Entry `bf87fec5df0dd7620124`: `Typ: dokument`; subject fell back to the filename `Prüfbericht Größe.pdf`; date `2026-09-23T10:15:00`; linked to division `010`; tags `n8n-verify`, `Prüfung` |
+| Upload File, API token, every optional field | ok | Entry: `Typ: dokument`; subject fell back to the filename `Prüfbericht Größe.pdf`; date `2026-09-23T10:15:00`; linked to division `010`; tags `n8n-verify`, `Prüfung` |
 | Same upload, item without a file, continue on fail | ok | Error item: "This operation expects the node's input data to contain a binary file 'data', but none was found [item 1]"; the other item still uploaded |
-| Upload File, OAuth2 | ok | Entry `f3dc7ee63d2c19554792`, subject as set, date defaulted to the upload time |
+| Upload File, OAuth2 | ok | Entry, subject as set, date defaulted to the upload time |
 | List Archive Entries reads both back | ok | Both entries listed with the division link and tags above |
 | Content round trip | ok | The token upload downloaded through its signed `download_url` in n8n: 55 bytes sent, 55 received, `Buffer.compare` equal |
-| Example `upload-document-to-customer.json` | ok | Entry `8ca6f2b8d75235bed885`, tags `n8n`, `policy`, metadata `_kundensichtbar` (visible to the customer) |
-| Example `note-on-new-customer.json`, note node | ok | Note `f8ce0f7bd9` added from a stand-in trigger item carrying `subject_id`, then deleted |
+| Example `upload-document-to-customer.json` | ok | Entry, tags `n8n`, `policy`, metadata `_kundensichtbar` (visible to the customer) |
+| Example `note-on-new-customer.json`, note node | ok | Note added from a stand-in trigger item carrying `subject_id`, then deleted |
 
 ## What the run and the tests before it found
 
@@ -80,9 +79,9 @@ or a subject that ends in the extension.
 
 ## Own file name, after the connector fix
 
-mvp-connector `62303014` passes the multipart file name to Ameise as the `name` parameter of the
+The connector now passes the multipart file name to Ameise as the `name` parameter of the
 Content-Type, and Ameise takes the stored file's extension from it. The node now sends the file's
-own name there (`6eff548`). Run 14:55–15:00 UTC, after `deploy:review` of that commit, with every
+own name there (`6eff548`). Run 14:55–15:00 UTC, after the connector change was deployed to review, with every
 subject free of dots. Ameise treats anything after the last dot of a subject as an extension, so a
 subject like `verify 2.2.1: …` masks the result.
 
@@ -105,13 +104,5 @@ The same node code against review before the deploy returned every entry as a ZI
 
 ## Records left behind
 
-On review, customer `5002352953` keeps eleven archive entries, which the API cannot delete:
-`bf87fec5df0dd7620124`, `f3dc7ee63d2c19554792` and `8ca6f2b8d75235bed885` from the first run,
-and `d12d5668d72950a88228`, `77e9817d864655d2e4b4`, `6e856fad63c7edbf99d7`,
-`d9b02cfb4096ddf81cda`, `2e1acba5166b5ebc4887`, `811c69bc66e424598a2d`, `5fd68ff77b80b8326601`
-and `a9aa970a2fd50e370b65` from the input runs. The own-file-name runs added twelve more:
-`ef01fe02305689d7167b`, `718d8c5fd36d9eae69eb`, `84c030f4d46e131e8c3a`, `9c51089b275d5479fcc8`,
-`6e37370e87f390cf7054`, `de1c36c131469d6341c3`, `e8953fb387b2c025f8d4`, `542a41f84dc6f5faae26`
-(before the deploy), and `28948d38d488cd09fc87`, `624d2de0dda01fbb422e`, `022b507a38097e39a551`,
-`82d08d2eec352cc8bbec` (after). The note was
-deleted. In the dev n8n, the `qonekto verify: *` workflows remain and can be deleted.
+On review, the test customer keeps twenty-three archive entries from these runs, which the API cannot
+delete. The note was deleted. In the dev n8n, the `qonekto verify: *` workflows remain and can be deleted.

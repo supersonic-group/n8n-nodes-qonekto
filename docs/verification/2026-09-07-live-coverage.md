@@ -9,9 +9,9 @@ test suite: nothing re-runs it, and it goes stale the moment either side changes
 | | |
 | --- | --- |
 | Node | `n8n-nodes-qonekto` at commit `6e0030a` (plus this file) |
-| Connector | `mvp-connector` at commit `bfac66cab6` on branch `fix/upstream-date-formats-and-archive-404`, two commits ahead of `dev` at `86f3f91cf2` |
+| Connector | `mvp-connector` on an unmerged fix branch, two commits ahead of `dev` |
 | Date | 2026-09-07, 11:15–11:50 UTC |
-| Host | local Valet instance at `https://mvp-connector.test`, tenant `demo` |
+| Host | a local instance of the connector, test tenant |
 | Upstreams | the connector's own INTE targets — MitarbeiterWebservice, Tasks, Claims, Stocks and Panda on `*.inte.dionera.dev` |
 | Runner | n8n 1.x from `@n8n/node-cli` 0.46.4, workflows executed through `n8n execute` |
 
@@ -19,8 +19,8 @@ The connector branch matters: it is unmerged, and it carries the upstream-date n
 the 404-instead-of-500 change for unknown archive ids. Neither affects the happy paths below, but
 a re-run against plain `dev` would see the old 500s.
 
-Reads and writes went to a real CRM. Where a fixture was needed, contract `153011` and customer
-`170430` are local rows standing in for records that exist in INTE (see the seed note at the end).
+Reads and writes went to a real CRM. Where a fixture was needed, one contract and one customer
+are local rows standing in for records that exist in INTE (see the seed note at the end).
 
 ## Results
 
@@ -30,7 +30,7 @@ and one was deliberately not run.
 | Resource | Operation | Result | Note |
 | --- | --- | --- | --- |
 | Kunde | List Kunden | ok |  |
-| Kunde | Filter Kunden | ok | against the demo tenant |
+| Kunde | Filter Kunden | ok | against the test tenant |
 | Kunde | Create Kunde | ok |  |
 | Kunde | Show Kunde | ok |  |
 | Kunde | Update Kunde | ok |  |
@@ -156,18 +156,18 @@ operation here with an effect outside the CRM, and it was left alone on purpose.
 
 INTE has no delete endpoint for most of these, so they stay:
 
-- customer `5002262426` ("Coverage n8n Cover cover1"), created by `Create Kunde` and matched
+- a customer ("Coverage n8n Cover cover1"), created by `Create Kunde` and matched
   again by `Upsert Kunde`
-- two archive entries on customer `170430` (one `Create File`, one `Upload File`)
-- a Panda customer link on `170430` (hash `603da6d2…`), expiring on its own
-- `beruf` on customer `170430` set to "n8n coverage cover1" by `Update Kunde`
-- a bank account on contract `153011`, and `Schadensfreiheitsklasse` set to "SF 5" on its
+- two archive entries on the fixture customer (one `Create File`, one `Upload File`)
+- a Panda customer link on the fixture customer, expiring on its own
+- `beruf` on the fixture customer set to "n8n coverage cover1" by `Update Kunde`
+- a bank account on the fixture contract, and `Schadensfreiheitsklasse` set to "SF 5" on its
   Haftpflicht
 
 Tasks, the claim, the note, the additional address and the relation created during the run were
 all deleted again by the operations that follow them in the table.
 
-Locally, `Kunde` `ameise_id=170430` and `Vertrag` `ameise_id=153011` were inserted so route model
+Locally, one `Kunde` and one `Vertrag` row were inserted so route model
 binding resolves records that exist only in INTE. They are test rows; remove them with
 `forceDelete()` when the fixture is no longer wanted.
 
@@ -189,7 +189,7 @@ Two things worth carrying forward. The parameter is **`pageSize`**: the endpoint
 verified against a customer with five relations at `pageSize=2` — three pages walked, five
 records returned, and the same call with Return All off still returning the single-page envelope.
 
-Connector commit: `ce01a4c0`, on the same unmerged branch as the rest.
+Same unmerged connector branch as the rest.
 
 ## Second follow-up: why Create Vertrag cannot pass
 
@@ -197,15 +197,15 @@ Recorded above as an opaque upstream rejection. It is not opaque; it is a fixtur
 it is invisible from either side on its own.
 
 The connector validates `vermittler_id` against the tenant's local `ameise_vermittler` table.
-On `demo` that table holds 737 rows and **every one of them ends in `B51E`**. Meanwhile the
-Ameise employee the connector pushes contracts through is `03A71H_XDSJKU`, the tenant's
-`ameise_vermittler_id` is `03A71H`, and every real contract read back from INTE carries
-`Vermittler: 03A71H`. The two id spaces do not intersect anywhere:
+On the test tenant that table holds 737 rows and **every one of them ends in the same four
+characters**. Meanwhile the Ameise employee the connector pushes contracts through, the tenant's
+`ameise_vermittler_id` and every real contract read back from INTE all carry a different broker
+tree. The two id spaces do not intersect anywhere:
 
 | Sent | Passes connector validation | Ameise verdict |
 | --- | --- | --- |
-| `07B51E` (and any other local row) | yes | generic HTML `Error #400 - Fehlerhafte anfrage!` — the broker does not exist upstream |
-| `03A71H` (the tenant's own Ameise vermittler) | **no** — `Der gewählte Wert für Vermittlernummer ist ungültig.` | never reached |
+| any local row | yes | generic HTML `Error #400 - Fehlerhafte anfrage!` — the broker does not exist upstream |
+| the tenant's own Ameise vermittler | **no** — `Der gewählte Wert für Vermittlernummer ist ungültig.` | never reached |
 
 So there is no value that clears both gates, and the operation is unreachable on this tenant
 regardless of what the node sends.
@@ -217,16 +217,16 @@ that exist nowhere upstream pass the gate, and why the one id that does exist up
 
 The connector session established the upstream half, which cannot be checked from here (the
 Stocks proxy needs the `api-proxy` scope, and the write token used for this run carries only
-`api-full`): `GET /api/brokers` returns **8 brokers, all `*A71H`**, `GET /api/brokers/03A71H`
-answers 200, and `GET /api/brokers/07B51E` answers a clean `404 {"message":"Broker does not
-exist."}`. The intersection with the tenant's 737 local rows is empty. So `07B51E` is not a
-broker this employee lacks rights to — it is not a broker at all.
+`api-full`): the brokers endpoint lists 8 brokers, all in the tenant's own tree; the tenant's own
+broker answers 200, and a local row answers a clean `404 {"message":"Broker does not exist."}`.
+The intersection with the tenant's 737 local rows is empty. So a local row is not a broker this
+employee lacks rights to — it is not a broker at all.
 
 The node is not implicated: the payload the connector built from its request is complete and
 well-formed, captured from the failing call as
 
 ```json
-{"Status":"F","Gesellschaft":"55150","Vermittler":"07B51E","Kunde":170430,"Sparte":"050",
+{"Status":"F","Gesellschaft":"55150","Vermittler":"…","Kunde":…,"Sparte":"050",
  "Beitrag":{"Zahlweise":1,"Brutto":14.68,"Netto":12.34,"Steuer":19},
  "Laufzeit":{"Beginn":"2026-01-01"},"Risiko":"…","Versicherungsscheinnummer":"…",
  "Adresse":"0","Bankkonto":{"IBAN":"","BIC":"","Bankname":"","Inhaber":{"Abweichend":false}}}
@@ -240,23 +240,23 @@ Two things fall out of this that are worth acting on, neither of them the node's
   that is locally valid but not owned by the employee produces a generic HTML 400 from Ameise
   naming no field. A pre-flight check would turn that into a 422 naming `vermittler_id`, which
   is the difference between this taking ten minutes and taking a day.
-- **The demo tenant cannot exercise contract creation**, because its local reference data
+- **The test tenant cannot exercise contract creation**, because its local reference data
   describes a different broker tree than its credentials. That is a tenant data problem, not a
   node or payload problem. Proving the path end-to-end needs a tenant whose reference data
-  matches its Ameise identity — not a `03A71H` row seeded into `ameise_vermittler`, which would
+  matches its Ameise identity — not a row for the tenant's own vermittler seeded into `ameise_vermittler`, which would
   only make our own gate pass while upstream still said no, and which nobody should be writing
   into an `IsConnectedToCrm` table to make a test go green.
 
-Verified 2026-09-07 12:21–12:30 UTC against connector `ce01a4c0`, with `vermittler_id` set to
-`03A71H` and with the full and minimal optional sets; both attempts fail identically at the
-connector's own validation.
+Verified 2026-09-07 12:21–12:30 UTC, with `vermittler_id` set to the tenant's own vermittler and
+with the full and minimal optional sets; both attempts fail identically at the connector's own
+validation.
 
 ## Change Contract Bank Account after the deviant fix (not yet run live)
 
 The "ok" row above predates the fix: 2.3.0 sent the holder fields and a mandatory birthdate even
 with `deviant` false, which the connector or the Stocks API rejects. The node now sends only
 `{ iban, deviant }` for `deviant` false, and drops an empty birthdate for `deviant` true. Two cases
-to run once connector branch `fix/bank-account-deviant-validation` is deployed:
+to run once the connector's bank-account fix is deployed:
 
 | Case | Expected |
 | --- | --- |
