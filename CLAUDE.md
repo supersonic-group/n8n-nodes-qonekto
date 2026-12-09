@@ -84,8 +84,10 @@ n8n verifies a published version by running `npx @n8n/scan-community-package n8n
 lints the GitHub source the npm provenance points at, plus the tarball's `dist/`. `npm run lint` runs the
 same rule set only while `eslint.config.mjs` is the unmodified default and `package.json` has
 `n8n.strict: true`. A hand-copied config once disabled the ordering rules and dropped the
-`@n8n/community-nodes` plugin, so lint was green while the scanner failed. The scanner checks only
-published versions; check `main` before a release by importing `analyzePackage` and
-`SOURCE_FILE_PATTERNS` from the scanner package and running them against the repo and `dist/`.
+`@n8n/community-nodes` plugin, so lint was green while the scanner failed. The rule set can also differ
+by version: the pinned node-cli bundles its own plugin (1.5.4 ships plugin 1.5.0), while the scanner's
+`latest` may be newer. Before a release, build and run the latest scanner on the checkout itself:
+`npx @n8n/scan-community-package@latest <absolute repo path>` (local mode, seen in 1.6.0) lints the
+source and the files `npm pack` would publish, skipping the provenance and attested-source checks.
 Anything outside `n8n-workflow`, `crypto` and a few others is a forbidden import, including Node
 built-ins such as `url` and `stream`, even as type-only imports.
