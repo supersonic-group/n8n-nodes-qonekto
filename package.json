@@ -41,7 +41,7 @@
 		"strict": true
 	},
 	"devDependencies": {
-		"@n8n/node-cli": "^1.5.4",
+		"@n8n/node-cli": "1.5.4",
 		"@types/node": "*",
 		"dotenv-cli": "^10.0.0",
 		"eslint": "9.39.4",
