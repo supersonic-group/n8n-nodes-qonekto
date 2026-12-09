@@ -7,8 +7,8 @@ data. Like the other runs, this is a snapshot, not a test suite: nothing re-runs
 
 | | |
 | --- | --- |
-| Node | `n8n-nodes-qonekto` `feature/buchung`, cut from `main` at `dff3102` (version 20260925) |
-| Connector | `mvp-connector` `dev` with `feature/buchungen-api` merged, `php artisan serve` on `127.0.0.1:8001`, tenant `n8n-buchungen`, api-read token |
+| Node | `n8n-nodes-qonekto` `feature/buchung`, node version 20260925 |
+| Connector | `mvp-connector` with the Buchungen API merged, served locally with `php artisan serve`, a separate test tenant, api-read token |
 | Runner | n8n 2.40.5 CLI (`n8n execute`) on the `n8n-node dev` data folder, one workflow with a node per case, API token credential |
 | Seed | contract 900001: 30 bookings; contract 900002: 5; 2 without contract; 37 in all |
 

@@ -27,7 +27,8 @@ and the wrong one looks plausible.
 `docs/verification/` holds the live coverage runs: which operations were executed against a real
 API, at which commit of this repo and of `mvp-connector`, and which were blocked or skipped.
 Check the newest one before assuming an operation has ever succeeded — several fail upstream
-regardless of what the node sends.
+regardless of what the node sends. The repo is public: record what ran and what happened, never hosts,
+ports, local record or client IDs, or `mvp-connector` commit SHAs and branch names.
 
 ## Authentication
 
