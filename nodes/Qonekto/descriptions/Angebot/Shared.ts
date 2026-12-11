@@ -1,4 +1,59 @@
-import { INodeProperties } from 'n8n-workflow';
+import {
+	IDataObject,
+	IHttpRequestOptions,
+	INodeExecutionData,
+	INodeProperties,
+} from 'n8n-workflow';
+import { IExecuteSingleFunctions, IN8nHttpFullResponse } from 'n8n-workflow/dist/esm/interfaces';
+import { Shared } from '../Kunde/Shared';
+import { DATE_ONLY_VALUE } from '../Routing';
+
+/** Validated as strings by the connector, while the customer search hands over a number. */
+const STRING_ID_FIELDS = ['customerId', 'productLine', 'insuranceCompanyId', 'contractId'];
+
+/**
+ * Runs on every offer and variant write. An Optional Field added but left blank arrives as
+ * null or '' (Laravel turns '' into null), and a PATCH would forward that null upstream and
+ * clear the value, which this node does not offer; so blanks are dropped. `false` is a value.
+ */
+export async function prepareOfferBody(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const body = requestOptions.body as IDataObject | undefined;
+	if (body === undefined || body === null || typeof body !== 'object') {
+		return requestOptions;
+	}
+	for (const key of Object.keys(body)) {
+		if (body[key] === null || body[key] === undefined || body[key] === '') {
+			delete body[key];
+		} else if (STRING_ID_FIELDS.includes(key) && typeof body[key] === 'number') {
+			body[key] = String(body[key]);
+		}
+	}
+	return requestOptions;
+}
+
+/**
+ * The connector answers most offer writes with 204 and no body. Returns an item a workflow can
+ * go on from: `success` and the IDs the request named.
+ */
+export const reportNoContent = (...idParameters: string[]) =>
+	async function (
+		this: IExecuteSingleFunctions,
+		items: INodeExecutionData[],
+		response: IN8nHttpFullResponse,
+	): Promise<INodeExecutionData[]> {
+		const body = response.body;
+		if (body !== undefined && body !== null && body !== '') {
+			return items;
+		}
+		const json: IDataObject = { success: true };
+		for (const name of idParameters) {
+			json[name] = this.getNodeParameter(name, '') as string;
+		}
+		return [{ json }];
+	};
 
 const queryValue = (property: string) => ({
 	send: {
@@ -17,7 +72,86 @@ export const OFFER_STATUSES = [
 	{ name: 'Pending', value: 'pending' },
 ];
 
+export const bodyValue = (property: string, value = '={{ $value }}') => ({
+	send: {
+		property,
+		propertyInDotNotation: false,
+		type: 'body' as const,
+		value,
+	},
+});
+
+/** Every mode but qualified_order, which the connector refuses until Blaudirekt releases signing. */
+const WRITE_MODES = [
+	{ name: 'Draft', value: 'draft' },
+	{ name: 'Read Only', value: 'read_only' },
+	{ name: 'Simple Order', value: 'simple_order' },
+];
+
+export const PUBLISH_MODES = WRITE_MODES.filter((mode) => mode.value !== 'draft');
+
 export const OfferShared: Record<string, INodeProperties> = {
+	Description: {
+		displayName: 'Description',
+		name: 'description',
+		type: 'string',
+		default: '',
+		description: 'At most 255 characters',
+		routing: bodyValue('description'),
+	},
+	Division: {
+		...Shared['Sparte ID'],
+		name: 'productLine',
+		description: 'The division (Sparte) of the offer',
+		routing: bodyValue('productLine'),
+	},
+	'External ID': {
+		displayName: 'External ID',
+		name: 'externalId',
+		type: 'string',
+		default: '',
+		description: 'Your own reference for this record, at most 36 characters',
+		routing: bodyValue('externalId'),
+	},
+	Label: {
+		displayName: 'Label',
+		name: 'offerLabel',
+		type: 'string',
+		default: '',
+		description: 'At most 255 characters',
+		routing: bodyValue('offerLabel'),
+	},
+	Mode: {
+		displayName: 'Mode',
+		name: 'mode',
+		type: 'options',
+		default: 'draft',
+		options: WRITE_MODES,
+		routing: bodyValue('mode'),
+	},
+	'Notify Customer': {
+		displayName: 'Notify Customer',
+		name: 'notifyCustomer',
+		type: 'boolean',
+		default: false,
+		description: 'Whether the Offer API notifies the customer of the change',
+		routing: bodyValue('notifyCustomer'),
+	},
+	Title: {
+		displayName: 'Title',
+		name: 'title',
+		type: 'string',
+		default: '',
+		description: 'At most 255 characters',
+		routing: bodyValue('title'),
+	},
+	'Valid Until': {
+		displayName: 'Valid Until',
+		name: 'validUntil',
+		type: 'dateTime',
+		default: '',
+		routing: bodyValue('validUntil', DATE_ONLY_VALUE),
+	},
 	'Offer ID': {
 		displayName: 'Offer ID',
 		name: 'offerId',
