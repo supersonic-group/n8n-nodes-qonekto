@@ -118,7 +118,8 @@ n8n's default config in strict mode, the same rules n8n's verification scanner a
     `items`/`total`/`perPage` one the offer lists pass through) and returns one item per record;
     a first response it does not recognise falls back to the single-page behaviour, and a later
     one stops with an error, since the earlier page announced more pages. On the offer
-    envelope it drops a repeated `id` and stops with an error when `total` is null (ADR 0002).
+    envelope it drops a repeated `id`. It stops with an error when an offer page's `total` or an
+    Ameise page's `numberOfPages` is null, the connector's mark of a restricted token (ADR 0002).
 
     The walk asks for 100 per page when the user set none. An endpoint that rejects that size
     passes its own default as the third argument — `returnAllField('Angebot', 'List Offers', 50)`

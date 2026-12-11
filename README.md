@@ -160,6 +160,7 @@ you add, and a field left blank is not sent, so they cannot clear a value. Most 
 List Offers stops with an error for a token restricted to some brokers: the list then has no total,
 and a page can be empty while later pages still hold offers. List Offers By Customer reads at most 250
 offers of the whole tenant and answers 400 `OFFER_LIST_CAP_EXCEEDED` past that, whichever customer you ask for.
+Return All on List Tasks stops with an error for such a token as well, for the same reason.
 
 The Qonekto Trigger's output is the event Qonekto sends. For customer events, `subject_id` is the
 customer's Ameise ID, so the next node can use `{{ $json.subject_id }}`.
