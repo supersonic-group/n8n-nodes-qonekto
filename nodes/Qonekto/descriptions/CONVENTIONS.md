@@ -116,7 +116,8 @@ n8n's default config in strict mode, the same rules n8n's verification scanner a
     on. It reads three envelopes (the connector's Laravel paginator, the Ameise
     `items`/`numberOfPages` one the Tasks and Claims endpoints pass through, and the Offer API's
     `items`/`total`/`perPage` one the offer lists pass through) and returns one item per record;
-    a response it does not recognise falls back to the single-page behaviour. On the offer
+    a first response it does not recognise falls back to the single-page behaviour, and a later
+    one stops with an error, since the earlier page announced more pages. On the offer
     envelope it drops a repeated `id` and stops with an error when `total` is null (ADR 0002).
 
     The walk asks for 100 per page when the user set none. An endpoint that rejects that size

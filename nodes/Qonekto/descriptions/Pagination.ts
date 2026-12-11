@@ -153,9 +153,21 @@ export async function paginateAllPages(
 			);
 		}
 		if (info === null) {
+			if (requested > 0) {
+				// The earlier page announced more pages: stopping here would return a list that
+				// silently misses records.
+				throw new NodeOperationError(
+					this.getNode(),
+					`Return All stopped at page ${page}: the response is not a list page`,
+					{
+						description:
+							'An earlier page said more pages follow, so the list is incomplete. Run it again, or turn Return All off and page through the list yourself.',
+					},
+				);
+			}
 			// Nothing to page through. Returning the response as-is keeps the operation
 			// behaving exactly as it does with Return All off.
-			return requested === 0 ? items : results;
+			return items;
 		}
 
 		for (const json of info.records) {
