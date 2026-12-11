@@ -73,4 +73,9 @@ Return All without a Per Page proves the page-size default: the connector answer
 - **Not run:** a Return All over several variant pages (it needs 11 variants on one offer; the
   page reader is the one the offer lists proved); Assign Offer Contract to an accepted variant; OAuth2;
   n8n 2.x; the `npm pack` tarball.
+- **204 without the node's own output:** not observable; every operation the API answers with 204
+  carries the postReceive that returns `success` and the IDs, so n8n's bare handling of an empty body
+  never ran.
+- **Customer list cap:** the connector counts the tenant's offers, not the customer's, toward the
+  250-offer cap. This tenant held 12, so the cap was never reached.
 - The test offers, the published one included, stay on the test customer in the integration system.

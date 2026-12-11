@@ -157,8 +157,9 @@ the scope existed must be reconnected in Qonekto, or every offer operation fails
 offer publish also publishes the variants it already has. The update operations send only the fields
 you add, and a field left blank is not sent, so they cannot clear a value. Most offer writes return
 `success: true` and the IDs of the request, because the API answers them with no body. Return All on
-an offer list stops with an error for a token restricted to some brokers: the list then has no total,
-and a page can be empty while later pages still hold offers.
+List Offers stops with an error for a token restricted to some brokers: the list then has no total,
+and a page can be empty while later pages still hold offers. List Offers By Customer reads at most 250
+offers of the whole tenant and answers 400 `OFFER_LIST_CAP_EXCEEDED` past that, whichever customer you ask for.
 
 The Qonekto Trigger's output is the event Qonekto sends. For customer events, `subject_id` is the
 customer's Ameise ID, so the next node can use `{{ $json.subject_id }}`.

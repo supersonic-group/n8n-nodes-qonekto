@@ -29,7 +29,7 @@ a read.
 | Value | HTTP | Fields |
 |---|---|---|
 | `List Offers` | GET `angebot` | Filters collection: `mode` (draft, read_only, simple_order, qualified_order), `status` (pending, active, accepted_unsigned, accepted_signed, expired), `showArchived`. Pagination collection: Page, Per Page as a dropdown (10, 20, 50). Return All. |
-| `List Offers By Customer` | GET `kunde/{kunde}/angebot` | `kunde_ameise_id` (the shared Kunde locator, in the URL), plus the same filters, pagination and Return All. A hint says that the connector reads at most 250 offers per customer and answers 400 `OFFER_LIST_CAP_EXCEEDED` past that, and that one page costs up to five upstream reads. |
+| `List Offers By Customer` | GET `kunde/{kunde}/angebot` | `kunde_ameise_id` (the shared Kunde locator, in the URL), plus the same filters, pagination and Return All. A hint says that the connector reads at most 250 offers of the whole tenant and answers 400 `OFFER_LIST_CAP_EXCEEDED` past that, and that one page costs up to five upstream reads. |
 | `Get Offer` | GET `angebot/{offerId}` | `offerId` |
 | `Create Offer` | POST `angebot` | Required: `customerId` (the shared Kunde locator, renamed and routed to the body), `productLine` (the shared Sparte locator, renamed and routed to the body), `mode` (draft, read_only, simple_order; the description says that read_only and simple_order publish at once). Optional Fields: `title`, `offerLabel`, `description`, `validUntil` (date-only), `externalId`. |
 | `Update Offer` | PATCH `angebot/{offerId}` | `offerId`. Optional Fields: `productLine`, `title`, `description`, `offerLabel`, `mode` (draft, read_only, simple_order), `status` (the five statuses above), `validUntil`, `notifyCustomer`. |
@@ -92,7 +92,8 @@ a read.
   on. A Per Page that the user set overrides it, and the walk then adds none of its defaults. The connector
   rejects every page size except 10, 20 and 50, and the walk's general default is 100.
 - The translations under `de` get the new resources, operations and fields in the existing key shape, matching
-  the coverage the other resources have.
+  the coverage the other resources have. (Build finding: the `de` files translate only the authentication
+  field and no resource, so the matching coverage is no entry.)
 - The README lists the two new resources and the `ameise.offer-api` prerequisite: an old Ameise connection must
   reconnect, or the calls fail with 412 `AMEISE_SCOPE_MISSING`.
 

@@ -48,3 +48,15 @@ recorded under `docs/verification/`. The variant list's envelope decides Return 
 **Final review**
 
 ## Ledger
+- Slice 1: done at d23971d
+- Checkpoint 1: BASE 0ee1649, reviewed HEAD d23971d (next interval BASE d23971d)
+- Checkpoint 1 findings: fixed 6 (broker wording, cap in hint, readPage doc, CONVENTIONS rule 11, preSend+walk test, Return All cost in hint), rejected 2 (preSend order: n8n-core 2.50.7 RoutingNode.makeRequest runs preSend before pagination, live check to confirm on 3.x; wrong advice on the customer list: that list always carries a numeric total), deferred 1 (README offer block, Slice 5). Fix commit f1b26ca.
+- Slice 2: done at a1cab6a
+- Slice 3: done at 0116ec4
+- Slice 4: done at a580d01
+- Checkpoint 2: BASE f1b26ca, reviewed HEAD a580d01 (next interval BASE a580d01)
+- Checkpoint 2 findings: fixed 5 (premium amount default, raised by both axes; update Mode/Status sent-as-shown note; 255 limit only on create; priority integer; Publish preSend), rejected 2 (raw IDs in URLs: every operation of the node interpolates them the same way; upload code shared with Upload File: extracting it touches the tested Upload File path for no behavior change), deferred 2 (blank values cannot clear a field: README in Slice 5; empty Update: recorded by the live check). Fix commit 52bd16f.
+- Slice 6: done at 6e39acf (variant Return All added at 2898ae8 after the live envelope matched)
+- Slice 5: done at 0ec804b (README; no translation entries: the de files cover only the authentication field, no resource)
+- Final review: BASE 247fa4a, reviewed HEAD 0ec804b
+- Final review findings: fixed 7 (customer-list cap is tenant-wide: hint, error advice, README, spec; README names List Offers as the one that errors; ledger committed with the translation finding in the spec; record answers the 204 open question; offer page without page number falls back to the requested page, with a test; page-size comment), rejected 4 (own-keys vs in: no effect on parsed JSON; variant error wording: the variant list never carries a null total; raw IDs in URLs: as at checkpoint 2; multi-page variant walk: disclosed as not run in the record), deferred 1 (pre-existing: an unreadable later page ends Return All silently for every envelope; changing it touches Tasks and Claims, follow-up).

@@ -48,7 +48,10 @@ const OFFER_PAGE_WITHOUT_TOTAL = 'offer page without total';
  * `docs/verification/`  — degrades to the single-page behaviour instead of misreading a
  * body it does not understand.
  */
-function readPage(body: unknown): PageInfo | typeof OFFER_PAGE_WITHOUT_TOTAL | null {
+function readPage(
+	body: unknown,
+	requestedPage: number,
+): PageInfo | typeof OFFER_PAGE_WITHOUT_TOTAL | null {
 	if (body === null || typeof body !== 'object') {
 		return null;
 	}
@@ -84,7 +87,7 @@ function readPage(body: unknown): PageInfo | typeof OFFER_PAGE_WITHOUT_TOTAL | n
 		) {
 			return {
 				records: envelope.items as IDataObject[],
-				currentPage: typeof envelope.page === 'number' ? envelope.page : 1,
+				currentPage: typeof envelope.page === 'number' ? envelope.page : requestedPage,
 				lastPage: Math.max(1, Math.ceil(envelope.total / envelope.perPage)),
 				// Upstream total can move between two reads and shift a record onto the next page.
 				dedupeById: true,
@@ -136,7 +139,7 @@ export async function paginateAllPages(
 		query.page = page;
 
 		const items = await this.makeRoutingRequest(requestOptions);
-		const info = readPage(items[0]?.json);
+		const info = readPage(items[0]?.json, page);
 		if (info === OFFER_PAGE_WITHOUT_TOTAL) {
 			// ADR 0002: a restricted page can be empty while later pages hold offers, so no page
 			// can be taken as the last one.
@@ -145,7 +148,7 @@ export async function paginateAllPages(
 				'Return All cannot list every offer: the API token is restricted to some brokers (Vermittler), and the list then carries no total',
 				{
 					description:
-						'A restricted page can be empty while later pages still hold offers. Use List Offers By Customer, or turn Return All off and page through the list yourself.',
+						'A restricted page can be empty while later pages still hold offers. Use List Offers By Customer (up to 250 offers in the tenant), or turn Return All off and page through the list yourself.',
 				},
 			);
 		}

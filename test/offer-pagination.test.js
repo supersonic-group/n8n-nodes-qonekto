@@ -52,6 +52,18 @@ test('an offer that a shifted page repeats is returned once', async () => {
 	assert.deepStrictEqual(ids, ['a', 'b', 'c']);
 });
 
+// A body that leaves out its own page number must not pin the walk to page 1, or it re-requests
+// page 2 until the 500-page stop and reports a run-away list.
+test('an offer page without its page number continues from the page the walk asked for', async () => {
+	const strip = ({ page: _page, ...rest }) => rest;
+	const { ids, requested } = await walk({
+		1: strip(page(1, 12, 'a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9')),
+		2: strip(page(2, 12, 'b0', 'b1')),
+	});
+	assert.deepStrictEqual(requested, [1, 2]);
+	assert.strictEqual(ids.length, 12);
+});
+
 test('a page without a total stops Return All with an error that names the restriction', async () => {
 	await assert.rejects(
 		walk({ 1: { items: offers('a'), total: null, filteredOutCount: null, page: 1, perPage: 10 } }),

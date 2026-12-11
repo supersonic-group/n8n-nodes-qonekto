@@ -72,7 +72,7 @@ export const OFFER_STATUSES = [
 	{ name: 'Pending', value: 'pending' },
 ];
 
-/** The Offer API accepts no page size above 50 (mvp-connector OfferRules::PER_PAGE). */
+/** The Offer API accepts only 10, 20 and 50 as page size (mvp-connector OfferRules::PER_PAGE). */
 export const OFFER_PER_PAGE_DEFAULT = 50;
 
 export const bodyValue = (property: string, value = '={{ $value }}') => ({
