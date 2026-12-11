@@ -95,13 +95,17 @@ async function returnAllPreSend(resource, operation, returnAll, qs) {
 	return options.qs;
 }
 
-for (const operation of ['List Offers', 'List Offers By Customer']) {
+for (const [resource, operation] of [
+	['Angebot', 'List Offers'],
+	['Angebot', 'List Offers By Customer'],
+	['AngebotVariante', 'List Offer Variants'],
+]) {
 	test(`${operation}: Return All without a Per Page requests 50 per page`, async () => {
-		assert.deepStrictEqual(await returnAllPreSend('Angebot', operation, true, {}), { perPage: 50 });
+		assert.deepStrictEqual(await returnAllPreSend(resource, operation, true, {}), { perPage: 50 });
 	});
 
 	test(`${operation}: a Per Page the user set wins over the Return All default`, async () => {
-		assert.deepStrictEqual(await returnAllPreSend('Angebot', operation, true, { perPage: 20 }), {
+		assert.deepStrictEqual(await returnAllPreSend(resource, operation, true, { perPage: 20 }), {
 			perPage: 20,
 		});
 	});
@@ -109,7 +113,7 @@ for (const operation of ['List Offers', 'List Offers By Customer']) {
 	// n8n runs the preSend once, before the pagination function (n8n-core RoutingNode.makeRequest),
 	// so the walk must take the 50 as given and add none of its 100 defaults.
 	test(`${operation}: the walk requests exactly what the Return All preSend set`, async () => {
-		const qs = await returnAllPreSend('Angebot', operation, true, {});
+		const qs = await returnAllPreSend(resource, operation, true, {});
 		const sent = [];
 		const context = {
 			makeRoutingRequest: async (options) => {
@@ -123,6 +127,6 @@ for (const operation of ['List Offers', 'List Offers By Customer']) {
 	});
 
 	test(`${operation}: with Return All off, no page size is added`, async () => {
-		assert.deepStrictEqual(await returnAllPreSend('Angebot', operation, false, {}), {});
+		assert.deepStrictEqual(await returnAllPreSend(resource, operation, false, {}), {});
 	});
 }

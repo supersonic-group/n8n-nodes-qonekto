@@ -4,13 +4,11 @@ import { returnAllField } from '../Pagination';
 import {
 	bodyValue,
 	documentUploadFields,
+	OFFER_PER_PAGE_DEFAULT,
 	OFFER_STATUSES,
 	OfferShared,
 	PUBLISH_MODES,
 } from './Shared';
-
-/** The Offer API accepts no page size above 50 (mvp-connector OfferRules::PER_PAGE). */
-const OFFER_PER_PAGE_DEFAULT = 50;
 
 const show = (operation: string) => ({ show: { resource: ['Angebot'], operation: [operation] } });
 

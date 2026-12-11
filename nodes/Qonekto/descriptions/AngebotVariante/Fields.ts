@@ -1,5 +1,11 @@
 import { INodeProperties } from 'n8n-workflow';
-import { bodyValue, documentUploadFields, OfferShared } from '../Angebot/Shared';
+import {
+	bodyValue,
+	documentUploadFields,
+	OFFER_PER_PAGE_DEFAULT,
+	OfferShared,
+} from '../Angebot/Shared';
+import { returnAllField } from '../Pagination';
 import { variantOptionalFields, VariantShared } from './Shared';
 
 const show = (operation: string) => ({
@@ -13,6 +19,7 @@ const ids = (operation: string, withVariant = true): INodeProperties[] => [
 
 export const ListOfferVariants: INodeProperties[] = [
 	...ids('List Offer Variants', false),
+	returnAllField('AngebotVariante', 'List Offer Variants', OFFER_PER_PAGE_DEFAULT),
 	{ ...OfferShared['List Pagination Fields'], displayOptions: show('List Offer Variants') },
 ];
 
