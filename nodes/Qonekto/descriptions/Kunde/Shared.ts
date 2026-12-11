@@ -256,7 +256,8 @@ export const SharedCollections: Record<string, INodeProperties> = {
 				name: 'kommunikation',
 				type: 'json',
 				default: '{\n  "email": "info@muster.test",\n  "website": "https://url.test"\n}',
-				description: 'All default communication data for this customer',
+				description:
+					'Communication data as JSON. `email`, `telefon`, `mobil`, `fax` and `website` write the default entry of that kind. Add `_private` or `_business` (for example `email_business`) to write the entry of that context: the default entry if it has that context, else another entry of that context, else a new one. A null or missing key leaves the stored entry unchanged.',
 				routing: {
 					send: {
 						property: 'kommunikation',
