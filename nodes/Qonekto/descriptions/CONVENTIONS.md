@@ -113,9 +113,15 @@ n8n's default config in strict mode, the same rules n8n's verification scanner a
     ```
     That is the whole change — the walk itself lives in `Pagination.ts` and is registered once as
     the node's `requestOperations.pagination`, so it runs for whichever operation has Return All
-    on. It reads either envelope (the connector's Laravel paginator, or the Ameise
-    `items`/`numberOfPages` one the Tasks and Claims endpoints pass through) and returns one item
-    per record; a response it does not recognise falls back to the single-page behaviour.
+    on. It reads three envelopes (the connector's Laravel paginator, the Ameise
+    `items`/`numberOfPages` one the Tasks and Claims endpoints pass through, and the Offer API's
+    `items`/`total`/`perPage` one the offer lists pass through) and returns one item per record;
+    a response it does not recognise falls back to the single-page behaviour. On the offer
+    envelope it drops a repeated `id` and stops with an error when `total` is null (ADR 0002).
+
+    The walk asks for 100 per page when the user set none. An endpoint that rejects that size
+    passes its own default as the third argument — `returnAllField('Angebot', 'List Offers', 50)`
+    — which a preSend sets only while Return All is on and no Per Page was chosen.
 
     Check the endpoint can actually be paged before adding the toggle, and check what it calls
     the page size. Verify against a result set large enough to span pages: an endpoint that

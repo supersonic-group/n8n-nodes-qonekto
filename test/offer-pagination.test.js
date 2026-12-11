@@ -55,7 +55,7 @@ test('an offer that a shifted page repeats is returned once', async () => {
 test('a page without a total stops Return All with an error that names the restriction', async () => {
 	await assert.rejects(
 		walk({ 1: { items: offers('a'), total: null, filteredOutCount: null, page: 1, perPage: 10 } }),
-		/Vermittler/,
+		/restricted to some brokers \(Vermittler\)/,
 	);
 });
 
@@ -104,6 +104,22 @@ for (const operation of ['List Offers', 'List Offers By Customer']) {
 		assert.deepStrictEqual(await returnAllPreSend('Angebot', operation, true, { perPage: 20 }), {
 			perPage: 20,
 		});
+	});
+
+	// n8n runs the preSend once, before the pagination function (n8n-core RoutingNode.makeRequest),
+	// so the walk must take the 50 as given and add none of its 100 defaults.
+	test(`${operation}: the walk requests exactly what the Return All preSend set`, async () => {
+		const qs = await returnAllPreSend('Angebot', operation, true, {});
+		const sent = [];
+		const context = {
+			makeRoutingRequest: async (options) => {
+				sent.push({ ...options.options.qs });
+				return [{ json: page(1, 1, 'a') }];
+			},
+			getNode: () => ({}),
+		};
+		await paginateAllPages.call(context, { options: { qs } });
+		assert.deepStrictEqual(sent, [{ perPage: 50, page: 1 }]);
 	});
 
 	test(`${operation}: with Return All off, no page size is added`, async () => {

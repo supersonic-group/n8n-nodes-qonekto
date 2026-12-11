@@ -34,12 +34,14 @@ type PageInfo = {
 const OFFER_PAGE_WITHOUT_TOTAL = 'offer page without total';
 
 /**
- * Reads whichever of the two paginated envelopes the response carries.
+ * Reads whichever of the three paginated envelopes the response carries.
  *
  * The connector's own list endpoints answer with a Laravel paginator
  * (`{ data, links, meta: { current_page, last_page } }`). The Tasks and Claims endpoints
  * pass the upstream Ameise envelope through unchanged
- * (`{ items, currentPage, numberOfPages, numberOfResults }`).
+ * (`{ items, currentPage, numberOfPages, numberOfResults }`). The offer lists pass the
+ * Offer API's through (`{ items, total, page, perPage }`); a null `total` there means a
+ * Vermittler-restricted token and is reported, not read (ADR 0002).
  *
  * Returns null for anything else, which is how an endpoint that stops paginating — or a
  * Claims response whose shape we have never been able to observe, see
@@ -140,7 +142,7 @@ export async function paginateAllPages(
 			// can be taken as the last one.
 			throw new NodeOperationError(
 				this.getNode(),
-				'Return All cannot list every offer: the API token is restricted to some Vermittler, and the list then carries no total',
+				'Return All cannot list every offer: the API token is restricted to some brokers (Vermittler), and the list then carries no total',
 				{
 					description:
 						'A restricted page can be empty while later pages still hold offers. Use List Offers By Customer, or turn Return All off and page through the list yourself.',

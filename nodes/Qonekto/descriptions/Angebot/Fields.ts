@@ -21,9 +21,7 @@ export const ListOffers: INodeProperties[] = [
 export const ListOffersByCustomer: INodeProperties[] = [
 	{
 		...Shared['Kunde Ameise ID'],
-		description:
-			'The ID of the customer in Ameise. The API reads at most 250 offers per customer and refuses the list with OFFER_LIST_CAP_EXCEEDED past that.',
-		hint: 'One page of this list costs up to five requests to the Offer API',
+		hint: 'Over 250 offers fail with 400 OFFER_LIST_CAP_EXCEEDED. Each page costs up to 5 Offer API requests.',
 		displayOptions: show('List Offers By Customer'),
 	},
 	{ ...OfferShared['List Filter Fields'], displayOptions: show('List Offers By Customer') },
