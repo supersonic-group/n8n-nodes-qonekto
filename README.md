@@ -89,6 +89,26 @@ The Qonekto node exposes the following resources and operations. Paths are relat
   - List Statuses — GET /status
 - Misc
   - Who Am I — GET /whoami
+- Offer
+  - Archive Offer — PATCH /angebot/{offerId}/archive
+  - Create Offer — POST /angebot
+  - Delete Offer — DELETE /angebot/{offerId}
+  - Delete Offer Document — DELETE /angebot/{offerId}/dokument/{documentId}
+  - Get Offer — GET /angebot/{offerId}
+  - List Offers — GET /angebot
+  - List Offers By Customer — GET /kunde/{kunde_ameise_id}/angebot
+  - Publish Offer — PATCH /angebot/{offerId}/publish
+  - Update Offer — PATCH /angebot/{offerId}
+  - Upload Offer Document — POST /angebot/{offerId}/dokument
+- Offer Variant
+  - Assign Offer Contract — PATCH /angebot/{offerId}/variante/{variantId}/contract
+  - Create Offer Variant — POST /angebot/{offerId}/variante
+  - Delete Offer Variant — DELETE /angebot/{offerId}/variante/{variantId}
+  - Delete Offer Variant Document — DELETE /angebot/{offerId}/variante/{variantId}/dokument/{documentId}
+  - List Offer Variants — GET /angebot/{offerId}/variante
+  - Publish Offer Variant — PATCH /angebot/{offerId}/variante/{variantId}/publish
+  - Update Offer Variant — PATCH /angebot/{offerId}/variante/{variantId}
+  - Upload Offer Variant Document — POST /angebot/{offerId}/variante/{variantId}/dokument
 - Panda
   - Archive A Tender — POST /panda/tenders/{tenderId}/archive
   - Create A Customer Link — POST /panda/customer-links
@@ -129,6 +149,17 @@ when configuring the node).
 **Upload File** takes a binary property from the incoming item (`data` by default), so put a
 node that produces a file in front of it: HTTP Request with the response format set to File, a
 form upload, or an email attachment.
+
+**Offers** come from the Ameise Offer API, and their IDs are the Offer API's UUIDs, not Ameise
+numbers. The tenant's Ameise connection needs the `ameise.offer-api` scope: a connection made before
+the scope existed must be reconnected in Qonekto, or every offer operation fails with
+412 `AMEISE_SCOPE_MISSING`. A variant can be published only once its offer is published, and the
+offer publish also publishes the variants it already has. The update operations send only the fields
+you add, and a field left blank is not sent, so they cannot clear a value. Most offer writes return
+`success: true` and the IDs of the request, because the API answers them with no body. Return All on
+List Offers stops with an error for a token restricted to some brokers: the list then has no total,
+and a page can be empty while later pages still hold offers. List Offers By Customer reads at most 250
+offers of the whole tenant and answers 400 `OFFER_LIST_CAP_EXCEEDED` past that, whichever customer you ask for.
 
 The Qonekto Trigger's output is the event Qonekto sends. For customer events, `subject_id` is the
 customer's Ameise ID, so the next node can use `{{ $json.subject_id }}`.
