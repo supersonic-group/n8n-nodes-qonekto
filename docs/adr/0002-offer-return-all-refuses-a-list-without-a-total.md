@@ -9,3 +9,7 @@ that names the restriction, instead of returning what it collected.
 **Considered options:** stop at the first page shorter than `perPage`, as a plain paginator would (rejected: for a
 restricted token it returns a list that silently misses offers, the failure a Return All user cannot see); no
 Return All on offer lists (rejected: unrestricted tokens, the common case, page reliably by `total`).
+
+**Consequences:** the Tasks list behaves differently today. For a restricted token the connector nulls its
+`numberOfPages`, so Return All falls back to the first page without an error. Aligning Tasks with this rule is
+a follow-up, not part of the offer work.
