@@ -65,7 +65,9 @@ loopback there, so OAuth2 against a local connector does not work from this n8n.
 the running server needs its own task-broker port:
 `docker exec -e N8N_RUNNERS_BROKER_PORT=5690 <container> n8n execute …`; with `--rawOutput` the JSON is
 followed by runner log lines on stdout. The CLI cannot add `extra_hosts`, so serve the connector with
-`php artisan serve`, not Valet's https host. A credential can be made without the editor and without the
+`php artisan serve`, not Valet's https host. Turn `display_errors` off for it (an extra ini through
+`PHP_INI_SCAN_DIR`): a PHP deprecation printed as HTML before the JSON makes every error body unparsable,
+and n8n then shows only its generic status text. A credential can be made without the editor and without the
 token passing through your output: `n8n export:credentials --decrypted` and `import:credentials` inside the
 container; a file `docker cp` puts there keeps its host owner, so `chown node` it as root first. The editor
 UI is English-only.
