@@ -157,9 +157,13 @@ n8n's default config in strict mode, the same rules n8n's verification scanner a
     verifies nodes whose UI is English, so `displayName`, option `name`, `action`,
     `description`, `placeholder` and `hint` are English (Kunde → Customer, Vertrag → Contract,
     Sparte → Division, Vermittler → Broker, Gesellschaft → Insurer — the Trigger node's terms).
-    Parameter `name`s and option `value`s keep their German API spelling: saved workflows store
-    them, so renaming one silently breaks every workflow that uses it. The API's German
-    validation messages are paraphrased (`At most 255 characters`), not pasted.
+    Saved workflows store parameter `name`s and option `value`s, so an existing one is never
+    renamed: that silently breaks every workflow that uses it (`Create Kunde`, `Filter Vertraege`
+    stay). A new parameter `name`, and an option `value` the API reads, takes the API's own
+    spelling (`kunde_ameise_id`, `productLine`, `simple_order`). A new operation `value` is never
+    sent, so it is the English Title Case action (`Create Offer`, `List Customer Notes`), unique
+    across the node. The API's German validation messages are paraphrased
+    (`At most 255 characters`), not pasted.
 
 16. **Lists of five or more options, and collections, are alphabetical by label.** *(Lint:
     `node-param-options-type-unsorted-items`, `node-param-collection-type-unsorted-items`.)*
