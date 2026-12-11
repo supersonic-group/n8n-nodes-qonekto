@@ -63,7 +63,12 @@ n8n's: check what users get with the `npm pack` tarball. A connector on the host
 reached as `host.docker.internal`; a Valet `.test` host resolves to the container's own
 loopback there, so OAuth2 against a local connector does not work from this n8n. `n8n execute` beside
 the running server needs its own task-broker port:
-`docker exec -e N8N_RUNNERS_BROKER_PORT=5690 <container> n8n execute …`. The editor UI is English-only.
+`docker exec -e N8N_RUNNERS_BROKER_PORT=5690 <container> n8n execute …`; with `--rawOutput` the JSON is
+followed by runner log lines on stdout. The CLI cannot add `extra_hosts`, so serve the connector with
+`php artisan serve`, not Valet's https host. A credential can be made without the editor and without the
+token passing through your output: `n8n export:credentials --decrypted` and `import:credentials` inside the
+container; a file `docker cp` puts there keeps its host owner, so `chown node` it as root first. The editor
+UI is English-only.
 
 ## Writing descriptions
 
