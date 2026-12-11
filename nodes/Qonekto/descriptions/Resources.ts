@@ -64,6 +64,10 @@ export const Resources: INodeProperties[] = [
 				value: 'Angebot',
 			},
 			{
+				name: 'Offer Variant',
+				value: 'AngebotVariante',
+			},
+			{
 				name: 'Panda',
 				value: 'Panda',
 			},

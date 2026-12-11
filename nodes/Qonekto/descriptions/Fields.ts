@@ -1,4 +1,5 @@
 import Angebot from './Angebot/Fields';
+import AngebotVariante from './AngebotVariante/Fields';
 import Buchung from './Buchung/Fields';
 import Kunde from './Kunde/Fields';
 import KundeTags from './KundeTags/Fields';
@@ -20,6 +21,7 @@ import { idempotencyKeyField } from './Idempotency';
 
 export default [
 	...Angebot,
+	...AngebotVariante,
 	...Buchung,
 	...Kunde,
 	...KundeTags,

@@ -99,3 +99,41 @@ test('Create Offer returns the upstream answer unchanged', async () => {
 	const items = await output('Angebot', 'Create Offer', {}, { statusCode: 201, body: { id: 'new-offer' }, headers: {} });
 	assert.deepStrictEqual(items, [{ json: { id: 'new-offer' } }]);
 });
+
+test('Create Offer Variant sends an insurer picked from the list as a string id, without blanks', async () => {
+	const body = await preSendBody('AngebotVariante', 'Create Offer Variant', {
+		insuranceCompanyId: 9001,
+		premiumAmount: 42.5,
+		premiumInterval: 'monthly',
+		name: '',
+		isRecommended: false,
+	});
+	assert.deepStrictEqual(body, {
+		insuranceCompanyId: '9001',
+		premiumAmount: 42.5,
+		premiumInterval: 'monthly',
+		isRecommended: false,
+	});
+});
+
+test('Update Offer Variant drops a blank validUntil instead of clearing it', async () => {
+	const body = await preSendBody('AngebotVariante', 'Update Offer Variant', { validUntil: null, priority: 0 });
+	assert.deepStrictEqual(body, { priority: 0 });
+});
+
+test('Assign Offer Contract sends the contract id as a string', async () => {
+	const body = await preSendBody('AngebotVariante', 'Assign Offer Contract', { contractId: 152122 });
+	assert.deepStrictEqual(body, { contractId: '152122' });
+});
+
+for (const value of ['Update Offer Variant', 'Delete Offer Variant', 'Publish Offer Variant', 'Assign Offer Contract']) {
+	test(`${value}: a 204 returns success with the offer and variant ids`, async () => {
+		const items = await output(
+			'AngebotVariante',
+			value,
+			{ offerId: '3c9e7a52', variantId: '7d1f' },
+			{ statusCode: 204, body: '', headers: {} },
+		);
+		assert.deepStrictEqual(items, [{ json: { success: true, offerId: '3c9e7a52', variantId: '7d1f' } }]);
+	});
+}
