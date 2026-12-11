@@ -30,8 +30,11 @@ type PageInfo = {
 	dedupeById?: boolean;
 };
 
-/** An offer page whose `total` the connector nulled for a Vermittler-restricted token. */
-const OFFER_PAGE_WITHOUT_TOTAL = 'offer page without total';
+/**
+ * A page whose count the connector nulled for a Vermittler-restricted token: `total` on an offer
+ * page, `numberOfPages` on an Ameise page (VermittlerScope in mvp-connector).
+ */
+type RestrictedPage = { restricted: 'offer' | 'ameise' };
 
 /**
  * Reads whichever of the three paginated envelopes the response carries.
@@ -40,8 +43,8 @@ const OFFER_PAGE_WITHOUT_TOTAL = 'offer page without total';
  * (`{ data, links, meta: { current_page, last_page } }`). The Tasks and Claims endpoints
  * pass the upstream Ameise envelope through unchanged
  * (`{ items, currentPage, numberOfPages, numberOfResults }`). The offer lists pass the
- * Offer API's through (`{ items, total, page, perPage }`); a null `total` there means a
- * Vermittler-restricted token and is reported, not read (ADR 0002).
+ * Offer API's through (`{ items, total, page, perPage }`). A null `total` or `numberOfPages`
+ * means a Vermittler-restricted token and is reported, not read (ADR 0002).
  *
  * Returns null for anything else, which is how an endpoint that stops paginating — or a
  * Claims response whose shape we have never been able to observe, see
@@ -51,7 +54,7 @@ const OFFER_PAGE_WITHOUT_TOTAL = 'offer page without total';
 function readPage(
 	body: unknown,
 	requestedPage: number,
-): PageInfo | typeof OFFER_PAGE_WITHOUT_TOTAL | null {
+): PageInfo | RestrictedPage | null {
 	if (body === null || typeof body !== 'object') {
 		return null;
 	}
@@ -66,6 +69,13 @@ function readPage(
 		};
 	}
 
+	if (
+		Array.isArray(envelope.items) &&
+		'numberOfPages' in envelope &&
+		envelope.numberOfPages === null
+	) {
+		return { restricted: 'ameise' };
+	}
 	if (Array.isArray(envelope.items) && typeof envelope.numberOfPages === 'number') {
 		return {
 			records: envelope.items as IDataObject[],
@@ -78,7 +88,7 @@ function readPage(
 	// its own keys, so an items list of another shape keeps the single-page fallback.
 	if (Array.isArray(envelope.items) && 'total' in envelope && 'perPage' in envelope) {
 		if (envelope.total === null) {
-			return OFFER_PAGE_WITHOUT_TOTAL;
+			return { restricted: 'offer' };
 		}
 		if (
 			typeof envelope.total === 'number' &&
@@ -140,15 +150,19 @@ export async function paginateAllPages(
 
 		const items = await this.makeRoutingRequest(requestOptions);
 		const info = readPage(items[0]?.json, page);
-		if (info === OFFER_PAGE_WITHOUT_TOTAL) {
-			// ADR 0002: a restricted page can be empty while later pages hold offers, so no page
+		if (info !== null && 'restricted' in info) {
+			// ADR 0002: a restricted page can be empty while later pages hold records, so no page
 			// can be taken as the last one.
 			throw new NodeOperationError(
 				this.getNode(),
-				'Return All cannot list every offer: the API token is restricted to some brokers (Vermittler), and the list then carries no total',
+				info.restricted === 'offer'
+					? 'Return All cannot list every offer: the API token is restricted to some brokers (Vermittler), and the list then carries no total'
+					: 'Return All cannot list every record: the API token is restricted to some brokers (Vermittler), and the list then carries no page count',
 				{
 					description:
-						'A restricted page can be empty while later pages still hold offers. Use List Offers By Customer (up to 250 offers in the tenant), or turn Return All off and page through the list yourself.',
+						info.restricted === 'offer'
+							? 'A restricted page can be empty while later pages still hold offers. Use List Offers By Customer (up to 250 offers in the tenant), or turn Return All off and page through the list yourself.'
+							: 'A restricted page can be empty while later pages still hold records. Turn Return All off and page through the list yourself.',
 				},
 			);
 		}

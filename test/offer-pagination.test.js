@@ -80,6 +80,21 @@ test('an items list without total and perPage keeps the single-page fallback', a
 	assert.deepStrictEqual(items, [{ json: body }]);
 });
 
+// The connector nulls numberOfPages and numberOfResults on every Tasks page for a restricted
+// token (VermittlerScope::taskPageInScope), and a filtered page can be empty while later pages
+// hold tasks. Returning the first page would silently miss tasks, so the rule of ADR 0002
+// applies here too.
+test('a Tasks page without a page count stops Return All with an error that names the restriction', async () => {
+	await assert.rejects(
+		walk({ 1: { items: offers('a'), currentPage: 1, numberOfPages: null, numberOfResults: null } }),
+		(error) => {
+			assert.match(error.message, /restricted to some brokers/);
+			assert.doesNotMatch(error.message, /offer/i);
+			return true;
+		},
+	);
+});
+
 test('the Tasks envelope is still walked by numberOfPages', async () => {
 	const { ids, requested } = await walk({
 		1: { items: offers('a'), currentPage: 1, numberOfPages: 2, numberOfResults: 2 },

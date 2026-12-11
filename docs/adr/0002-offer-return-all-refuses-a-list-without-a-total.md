@@ -10,6 +10,7 @@ that names the restriction, instead of returning what it collected.
 restricted token it returns a list that silently misses offers, the failure a Return All user cannot see); no
 Return All on offer lists (rejected: unrestricted tokens, the common case, page reliably by `total`).
 
-**Consequences:** the Tasks list behaves differently today. For a restricted token the connector nulls its
-`numberOfPages`, so Return All falls back to the first page without an error. Aligning Tasks with this rule is
-a follow-up, not part of the offer work.
+**Consequences:** the same rule covers the Ameise envelope (Tasks and the other `numberOfPages` lists): for a
+restricted token the connector nulls `numberOfPages` there, and Return All stops with an error instead of
+returning the first page. (Added 2026-12-11; until then the Tasks list fell back to its first page.) An
+unrestricted list must never send `numberOfPages: null`, or Return All fails on it too.
