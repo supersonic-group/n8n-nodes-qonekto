@@ -89,6 +89,29 @@ test('the Tasks envelope is still walked by numberOfPages', async () => {
 	assert.deepStrictEqual(ids, ['a', 'b']);
 });
 
+// Once the first page said more pages follow, a later page the walk cannot read must fail the
+// run: returning what came so far would hand back a list that silently misses records.
+for (const [envelope, first, broken] of [
+	[
+		'Laravel',
+		{ data: offers('a'), meta: { current_page: 1, last_page: 2 } },
+		{ data: offers('b'), meta: { current_page: 2 } },
+	],
+	[
+		'Tasks',
+		{ items: offers('a'), currentPage: 1, numberOfPages: 2, numberOfResults: 2 },
+		{ items: offers('b'), currentPage: 2 },
+	],
+	['offer', page(1, 12, 'a'), { items: offers('b'), total: '12', page: 2, perPage: 10 }],
+]) {
+	test(`an unreadable later page of the ${envelope} envelope stops Return All with an error`, async () => {
+		await assert.rejects(walk({ 1: first, 2: broken }), (error) => {
+			assert.match(error.message, /page 2/);
+			return true;
+		});
+	});
+}
+
 // The connector rejects every offer page size but 10, 20 and 50, while the walk's general
 // default is 100, so the offer toggle must pick 50 itself when the user chose none.
 async function returnAllPreSend(resource, operation, returnAll, qs) {

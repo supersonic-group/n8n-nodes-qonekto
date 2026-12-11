@@ -116,7 +116,8 @@ n8n's default config in strict mode, the same rules n8n's verification scanner a
     on. It reads three envelopes (the connector's Laravel paginator, the Ameise
     `items`/`numberOfPages` one the Tasks and Claims endpoints pass through, and the Offer API's
     `items`/`total`/`perPage` one the offer lists pass through) and returns one item per record;
-    a response it does not recognise falls back to the single-page behaviour. On the offer
+    a first response it does not recognise falls back to the single-page behaviour, and a later
+    one stops with an error, since the earlier page announced more pages. On the offer
     envelope it drops a repeated `id` and stops with an error when `total` is null (ADR 0002).
 
     The walk asks for 100 per page when the user set none. An endpoint that rejects that size
@@ -156,9 +157,13 @@ n8n's default config in strict mode, the same rules n8n's verification scanner a
     verifies nodes whose UI is English, so `displayName`, option `name`, `action`,
     `description`, `placeholder` and `hint` are English (Kunde → Customer, Vertrag → Contract,
     Sparte → Division, Vermittler → Broker, Gesellschaft → Insurer — the Trigger node's terms).
-    Parameter `name`s and option `value`s keep their German API spelling: saved workflows store
-    them, so renaming one silently breaks every workflow that uses it. The API's German
-    validation messages are paraphrased (`At most 255 characters`), not pasted.
+    Saved workflows store parameter `name`s and option `value`s, so an existing one is never
+    renamed: that silently breaks every workflow that uses it (`Create Kunde`, `Filter Vertraege`
+    stay). A new parameter `name`, and an option `value` the API reads, takes the API's own
+    spelling (`kunde_ameise_id`, `productLine`, `simple_order`). A new operation `value` is never
+    sent, so it is the English Title Case action (`Create Offer`, `List Customer Notes`), unique
+    across the node. The API's German validation messages are paraphrased
+    (`At most 255 characters`), not pasted.
 
 16. **Lists of five or more options, and collections, are alphabetical by label.** *(Lint:
     `node-param-options-type-unsorted-items`, `node-param-collection-type-unsorted-items`.)*
