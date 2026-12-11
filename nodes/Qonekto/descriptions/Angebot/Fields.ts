@@ -90,6 +90,7 @@ export const UpdateOffer: INodeProperties[] = [
 				name: 'status',
 				type: 'options',
 				default: 'active',
+				description: 'Sent as shown once added',
 				options: OFFER_STATUSES,
 				routing: bodyValue('status'),
 			},

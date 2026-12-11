@@ -31,7 +31,7 @@ export const VariantShared: Record<string, INodeProperties> = {
 		displayName: 'Premium Amount',
 		name: 'premiumAmount',
 		type: 'number',
-		default: 0,
+		default: '',
 		description: 'The premium in EUR, greater than 0',
 		typeOptions: { numberPrecision: 2 },
 		routing: bodyValue('premiumAmount'),
@@ -77,7 +77,6 @@ export const VariantShared: Record<string, INodeProperties> = {
 		name: 'name',
 		type: 'string',
 		default: '',
-		description: 'At most 255 characters',
 		routing: bodyValue('name'),
 	},
 	Priority: {
@@ -86,7 +85,7 @@ export const VariantShared: Record<string, INodeProperties> = {
 		type: 'number',
 		default: 0,
 		description: 'Sort order among the variants, 0 to 255',
-		typeOptions: { minValue: 0, maxValue: 255 },
+		typeOptions: { minValue: 0, maxValue: 255, numberPrecision: 0 },
 		routing: bodyValue('priority'),
 	},
 };

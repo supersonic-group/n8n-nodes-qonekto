@@ -155,7 +155,6 @@ export const OfferShared: Record<string, INodeProperties> = {
 		name: 'description',
 		type: 'string',
 		default: '',
-		description: 'At most 255 characters',
 		routing: bodyValue('description'),
 	},
 	Division: {
@@ -177,7 +176,6 @@ export const OfferShared: Record<string, INodeProperties> = {
 		name: 'offerLabel',
 		type: 'string',
 		default: '',
-		description: 'At most 255 characters',
 		routing: bodyValue('offerLabel'),
 	},
 	Mode: {
@@ -185,6 +183,8 @@ export const OfferShared: Record<string, INodeProperties> = {
 		name: 'mode',
 		type: 'options',
 		default: 'draft',
+		description:
+			'Sent as shown once added. Draft takes a published offer back from the customer.',
 		options: WRITE_MODES,
 		routing: bodyValue('mode'),
 	},
@@ -201,7 +201,6 @@ export const OfferShared: Record<string, INodeProperties> = {
 		name: 'title',
 		type: 'string',
 		default: '',
-		description: 'At most 255 characters',
 		routing: bodyValue('title'),
 	},
 	'Valid Until': {

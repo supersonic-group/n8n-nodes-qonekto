@@ -85,6 +85,7 @@ export const Angebot: INodeProperties[] = [
 				action: 'Publish offer',
 				routing: {
 					request: { method: 'PATCH', url: OFFER_URL + '/publish' },
+					send: { preSend: [prepareOfferBody] },
 					output: { postReceive: [reportNoContent('offerId')] },
 				},
 			},
