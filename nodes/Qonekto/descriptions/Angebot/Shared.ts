@@ -90,7 +90,66 @@ const WRITE_MODES = [
 
 export const PUBLISH_MODES = WRITE_MODES.filter((mode) => mode.value !== 'draft');
 
+/** The fields of an offer or variant document upload; a custom operation reads them itself. */
+export const documentUploadFields = (displayOptions: INodeProperties['displayOptions']): INodeProperties[] => [
+	{
+		displayName: 'File',
+		name: 'file',
+		type: 'string',
+		default: 'data',
+		required: true,
+		description: 'Name of the binary property holding the PDF, at most 10 MB',
+		displayOptions,
+	},
+	{
+		displayName: 'Type',
+		name: 'type',
+		type: 'options',
+		default: 'quote',
+		required: true,
+		options: [
+			{ name: 'Other', value: 'other' },
+			{ name: 'Quote', value: 'quote' },
+			{ name: 'Supplement', value: 'supplement' },
+			{ name: 'Terms', value: 'terms' },
+		],
+		displayOptions,
+	},
+	{
+		displayName: 'Optional Fields',
+		name: 'optional fields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		options: [
+			{
+				displayName: 'File Name',
+				name: 'fileName',
+				type: 'string',
+				default: '',
+				description: 'The name the document gets. Left empty, the binary keeps its own name.',
+			},
+			{
+				displayName: 'Notify Customer',
+				name: 'notifyCustomer',
+				type: 'boolean',
+				default: false,
+				description: 'Whether the Offer API notifies the customer of the new document',
+			},
+		],
+		displayOptions,
+	},
+];
+
 export const OfferShared: Record<string, INodeProperties> = {
+	'Document ID': {
+		displayName: 'Document ID',
+		name: 'documentId',
+		type: 'string',
+		default: '',
+		required: true,
+		description: 'The ID of the document in the Offer API',
+	},
 	Description: {
 		displayName: 'Description',
 		name: 'description',

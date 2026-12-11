@@ -30,11 +30,16 @@ export const IDEMPOTENCY_KEY_HEADER = 'Idempotency-Key';
 const KEY_PARAMETER = 'idempotencyKey';
 
 /**
- * Custom operations do not go through declarative routing, so `Upload File` is named
- * here rather than derived below. It posts to the same idempotent
- * `POST /kunde/{id}/archiveintrag` route as `Create File`.
+ * Custom operations do not go through declarative routing, so they are named here rather
+ * than derived below. `Upload File` posts to the same idempotent
+ * `POST /kunde/{id}/archiveintrag` route as `Create File`; the two offer uploads post to the
+ * offer and variant `dokument` routes, which carry the write middleware too.
  */
-const CUSTOM_WRITE_OPERATIONS = ['Upload File'];
+const CUSTOM_WRITE_OPERATIONS = [
+	'Upload File',
+	'Upload Offer Document',
+	'Upload Offer Variant Document',
+];
 
 /**
  * Marks the items of a write whose response the connector replayed rather than performed.

@@ -137,3 +137,18 @@ for (const value of ['Update Offer Variant', 'Delete Offer Variant', 'Publish Of
 		assert.deepStrictEqual(items, [{ json: { success: true, offerId: '3c9e7a52', variantId: '7d1f' } }]);
 	});
 }
+
+test('Delete Offer Document: a 204 returns success with the offer and document ids', async () => {
+	const items = await output('Angebot', 'Delete Offer Document', { offerId: '3c9e7a52', documentId: 'd9' }, { statusCode: 204, body: '', headers: {} });
+	assert.deepStrictEqual(items, [{ json: { success: true, offerId: '3c9e7a52', documentId: 'd9' } }]);
+});
+
+test('Delete Offer Variant Document: a 204 returns success with all three ids', async () => {
+	const items = await output(
+		'AngebotVariante',
+		'Delete Offer Variant Document',
+		{ offerId: '3c9e7a52', variantId: '7d1f', documentId: 'd9' },
+		{ statusCode: 204, body: '', headers: {} },
+	);
+	assert.deepStrictEqual(items, [{ json: { success: true, offerId: '3c9e7a52', variantId: '7d1f', documentId: 'd9' } }]);
+});

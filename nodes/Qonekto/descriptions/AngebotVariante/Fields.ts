@@ -1,5 +1,5 @@
 import { INodeProperties } from 'n8n-workflow';
-import { bodyValue, OfferShared } from '../Angebot/Shared';
+import { bodyValue, documentUploadFields, OfferShared } from '../Angebot/Shared';
 import { variantOptionalFields, VariantShared } from './Shared';
 
 const show = (operation: string) => ({
@@ -70,11 +70,23 @@ export const AssignOfferContract: INodeProperties[] = [
 	},
 ];
 
+export const UploadOfferVariantDocument: INodeProperties[] = [
+	...ids('Upload Offer Variant Document'),
+	...documentUploadFields(show('Upload Offer Variant Document')),
+];
+
+export const DeleteOfferVariantDocument: INodeProperties[] = [
+	...ids('Delete Offer Variant Document'),
+	{ ...OfferShared['Document ID'], displayOptions: show('Delete Offer Variant Document') },
+];
+
 export default [
 	...AssignOfferContract,
 	...CreateOfferVariant,
 	...DeleteOfferVariant,
+	...DeleteOfferVariantDocument,
 	...ListOfferVariants,
 	...PublishOfferVariant,
 	...UpdateOfferVariant,
+	...UploadOfferVariantDocument,
 ];

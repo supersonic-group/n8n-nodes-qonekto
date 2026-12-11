@@ -46,6 +46,15 @@ export const AngebotVariante: INodeProperties[] = [
 				},
 			},
 			{
+				name: 'Delete Offer Variant Document',
+				value: 'Delete Offer Variant Document',
+				action: 'Delete offer variant document',
+				routing: {
+					request: { method: 'DELETE', url: VARIANT_URL + '/dokument/{{$parameter["documentId"]}}' },
+					output: { postReceive: [reportNoContent('offerId', 'variantId', 'documentId')] },
+				},
+			},
+			{
 				name: 'List Offer Variants',
 				value: 'List Offer Variants',
 				action: 'List offer variants',
@@ -71,6 +80,12 @@ export const AngebotVariante: INodeProperties[] = [
 					send: { preSend: [prepareOfferBody] },
 					output: noContent,
 				},
+			},
+			{
+				name: 'Upload Offer Variant Document',
+				value: 'Upload Offer Variant Document',
+				action: 'Upload offer variant document',
+				description: 'Upload a PDF to the offer variant',
 			},
 		],
 		default: 'List Offer Variants',

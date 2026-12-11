@@ -1,7 +1,13 @@
 import { INodeProperties } from 'n8n-workflow';
 import { Shared } from '../Kunde/Shared';
 import { returnAllField } from '../Pagination';
-import { bodyValue, OFFER_STATUSES, OfferShared, PUBLISH_MODES } from './Shared';
+import {
+	bodyValue,
+	documentUploadFields,
+	OFFER_STATUSES,
+	OfferShared,
+	PUBLISH_MODES,
+} from './Shared';
 
 /** The Offer API accepts no page size above 50 (mvp-connector OfferRules::PER_PAGE). */
 const OFFER_PER_PAGE_DEFAULT = 50;
@@ -118,13 +124,25 @@ export const ArchiveOffer: INodeProperties[] = [
 	{ ...OfferShared['Offer ID'], displayOptions: show('Archive Offer') },
 ];
 
+export const UploadOfferDocument: INodeProperties[] = [
+	{ ...OfferShared['Offer ID'], displayOptions: show('Upload Offer Document') },
+	...documentUploadFields(show('Upload Offer Document')),
+];
+
+export const DeleteOfferDocument: INodeProperties[] = [
+	{ ...OfferShared['Offer ID'], displayOptions: show('Delete Offer Document') },
+	{ ...OfferShared['Document ID'], displayOptions: show('Delete Offer Document') },
+];
+
 export default [
 	...ArchiveOffer,
 	...CreateOffer,
 	...DeleteOffer,
+	...DeleteOfferDocument,
 	...GetOffer,
 	...ListOffers,
 	...ListOffersByCustomer,
 	...PublishOffer,
 	...UpdateOffer,
+	...UploadOfferDocument,
 ];

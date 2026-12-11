@@ -56,6 +56,102 @@ async function makeListSearch(
 	};
 }
 
+/**
+ * Uploads one offer or variant document per item. The connector takes the file as multipart and
+ * runs the tus upload and the registration itself (mvp-connector ADR 0517); its limit is the same
+ * 10 MB as the archive entry's (OfferRules::DOCUMENT_MAX_KILOBYTES).
+ */
+async function uploadOfferDocument(
+	this: IExecuteFunctions,
+	urlFor: (itemIndex: number) => string,
+): Promise<NodeOutput> {
+	const items = this.getInputData();
+	const returnData: INodeExecutionData[] = [];
+
+	for (let i = 0; i < items.length; i++) {
+		try {
+			const optional = this.getNodeParameter('optional fields', i, {}) as {
+				fileName?: string;
+				notifyCustomer?: boolean;
+			};
+			const { fileContent, originalFilename, mimeType } = await getItemBinaryData.call(
+				this,
+				this.getNodeParameter('file', i) as string,
+				i,
+			);
+			if (fileContent.length > MAX_UPLOAD_BYTES) {
+				const megabytes = Math.round((fileContent.length / 1024 / 1024) * 10) / 10;
+				throw new NodeOperationError(
+					this.getNode(),
+					`The file is ${megabytes} MB; Qonekto accepts files up to 10 MB`,
+					{ itemIndex: i },
+				);
+			}
+			// PHP reads a file part with an empty file name as no upload, and the connector then
+			// answers that the file is missing.
+			const fileName = optional.fileName || originalFilename || '';
+			if (!fileName) {
+				throw new NodeOperationError(
+					this.getNode(),
+					'Set a File Name: the file has no name to upload it under',
+					{ itemIndex: i },
+				);
+			}
+
+			const parts: Parameters<typeof buildMultipartBody>[0] = [
+				{ field: 'type', value: this.getNodeParameter('type', i) as string },
+			];
+			if (optional.fileName) {
+				parts.push({ field: 'fileName', value: optional.fileName });
+			}
+			parts.push({ field: 'notifyCustomer', value: JSON.stringify(optional.notifyCustomer === true) });
+			parts.push({ field: 'file', value: fileContent, filename: fileName, contentType: mimeType });
+			const multipart = buildMultipartBody(parts);
+
+			const headers: Record<string, string | number> = {
+				'Content-Type': multipart.contentType,
+				'Content-Length': multipart.body.length,
+			};
+			const idempotencyKey = String(this.getNodeParameter('idempotencyKey', i, '') ?? '').trim();
+			if (idempotencyKey !== '') {
+				headers[IDEMPOTENCY_KEY_HEADER] = idempotencyKey;
+			}
+
+			const response = await qonektoApiRequestFull.call(
+				this,
+				urlFor(i),
+				'POST',
+				headers,
+				multipart.body,
+				{},
+				{ json: false },
+				1,
+			);
+
+			const executionData = this.helpers.constructExecutionMetaData(
+				this.helpers.returnJsonArray(response.body as IDataObject[]),
+				{ itemData: { item: i } },
+			);
+			if (isReplayedResponse(response.headers)) {
+				for (const item of executionData) {
+					item.json[IDEMPOTENCY_REPLAYED_FLAG] = true;
+				}
+			}
+			returnData.push(...executionData);
+		} catch (error) {
+			if (this.continueOnFail()) {
+				returnData.push({ json: { error: error.message } });
+				continue;
+			}
+			throw error instanceof NodeApiError
+				? error
+				: new NodeOperationError(this.getNode(), error as Error, { itemIndex: i });
+		}
+	}
+
+	return [returnData];
+}
+
 export class Qonekto implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Qonekto',
@@ -214,6 +310,27 @@ export class Qonekto implements INodeType {
 	};
 
 	customOperations = {
+		Angebot: {
+			async ['Upload Offer Document'](this: IExecuteFunctions): Promise<NodeOutput> {
+				return uploadOfferDocument.call(
+					this,
+					(i) => 'angebot/' + this.getNodeParameter('offerId', i) + '/dokument',
+				);
+			},
+		},
+		AngebotVariante: {
+			async ['Upload Offer Variant Document'](this: IExecuteFunctions): Promise<NodeOutput> {
+				return uploadOfferDocument.call(
+					this,
+					(i) =>
+						'angebot/' +
+						this.getNodeParameter('offerId', i) +
+						'/variante/' +
+						this.getNodeParameter('variantId', i) +
+						'/dokument',
+				);
+			},
+		},
 		Kunde: {
 			async ['Upload File'](this: IExecuteFunctions): Promise<NodeOutput> {
 				const items = this.getInputData();

@@ -43,6 +43,15 @@ export const Angebot: INodeProperties[] = [
 				},
 			},
 			{
+				name: 'Delete Offer Document',
+				value: 'Delete Offer Document',
+				action: 'Delete offer document',
+				routing: {
+					request: { method: 'DELETE', url: OFFER_URL + '/dokument/{{$parameter["documentId"]}}' },
+					output: { postReceive: [reportNoContent('offerId', 'documentId')] },
+				},
+			},
+			{
 				name: 'Get Offer',
 				value: 'Get Offer',
 				action: 'Get offer',
@@ -88,6 +97,12 @@ export const Angebot: INodeProperties[] = [
 					send: { preSend: [prepareOfferBody] },
 					output: { postReceive: [reportNoContent('offerId')] },
 				},
+			},
+			{
+				name: 'Upload Offer Document',
+				value: 'Upload Offer Document',
+				action: 'Upload offer document',
+				description: 'Upload a PDF to the offer',
 			},
 		],
 		default: 'List Offers',
