@@ -13,7 +13,7 @@ export const ContractBankAccount: INodeProperties[] = [
 		},
 		options: [
 			{
-				name: 'Get Contract Bank Account',
+				name: 'Get',
 				value: 'Get Contract Bank Account',
 				action: 'Get contract bank account',
 				routing: {
@@ -24,7 +24,7 @@ export const ContractBankAccount: INodeProperties[] = [
 				},
 			},
 			{
-				name: 'Change Contract Bank Account',
+				name: 'Change',
 				value: 'Change Contract Bank Account',
 				action: 'Change contract bank account',
 				routing: {

@@ -1,6 +1,6 @@
 {
-	"node": "n8n-nodes-qonekto",
-	"nodeVersion": "1.0",
+	"node": "n8n-nodes-qonekto.qonekto",
+	"nodeVersion": "20260925.0",
 	"codexVersion": "1.0",
 	"categories": ["Development"],
 	"resources": {

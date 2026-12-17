@@ -244,7 +244,7 @@ export const returnAllField = (
 	// The wording is fixed by n8n-nodes-base/node-param-description-wrong-for-return-all;
 	// what it means for this node goes in the hint.
 	description: 'Whether to return all results or only up to a given limit',
-	hint: 'On, every page is walked and one item is returned per record. Off, the operation returns a single item holding one page and its pagination metadata.',
+	hint: 'On, it returns one item per record from every page. Off, it returns one page with its pagination metadata.',
 	routing: {
 		send: {
 			paginate: '={{ $value }}',

@@ -24,7 +24,7 @@ export const ContractProducts: INodeProperties[] = [
 				},
 			},
 			{
-				name: 'Get Contract Products',
+				name: 'Get',
 				value: 'Get Contract Products',
 				action: 'Get contract products',
 				routing: {
@@ -35,7 +35,7 @@ export const ContractProducts: INodeProperties[] = [
 				},
 			},
 			{
-				name: 'Update Contract Products',
+				name: 'Update',
 				value: 'Update Contract Products',
 				action: 'Update contract products',
 				routing: {
