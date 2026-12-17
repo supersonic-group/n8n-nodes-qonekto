@@ -10,7 +10,7 @@ export class qonektoOAuth2Api implements ICredentialType {
 
 	displayName = 'Qonekto OAuth2 API';
 
-	icon: Icon = 'file:qonekto.svg';
+	icon: Icon = { light: 'file:qonekto.svg', dark: 'file:qonekto.svg' };
 
 	documentationUrl =
 		'https://github.com/supersonic-group/n8n-nodes-qonekto?tab=readme-ov-file#credentials';

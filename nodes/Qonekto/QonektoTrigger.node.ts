@@ -18,7 +18,7 @@ export class QonektoTrigger implements INodeType {
 		description:
 			'Starts the workflow when a Qonekto event for the given action and the given subject type occurs',
 
-		icon: 'file:qonekto.svg',
+		icon: { light: 'file:qonekto.svg', dark: 'file:qonekto.svg' },
 
 		inputs: [],
 		outputs: [NodeConnectionTypes.Main],
